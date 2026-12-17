@@ -376,7 +376,7 @@ function model(){
  const nd=D.filter(e=>e.s===0).length;
  const head=['SL','Date & day','No. of duties',...SLOTS.map((s,i)=>`${s}\n${plain(short(st[i]))}`)];
  const rows=T.map((r,i)=>({sl:i+1,date:`${r.f.wd}\n${r.f.day} ${r.f.mon} ${r.f.yr}`,n:r.n,cells:r.cells.map((c,i)=>{const nt=plain(getNote(r.date+'|'+i));
-  if(c.length)return{t:c.map(x=>`Room ${x.room||'-'}${x.time!==st[i]?'\n'+plain(short(x.time)):''}${x.kind!=='Exam'?'\n('+x.kind+')':''}`).join('\n')+(nt?'\nNote: '+nt:''),k:c.some(x=>x.kind!=='Exam')?'r':c[0].s?'e':'d',hn:!!nt};
+  if(c.length)return{t:c.map(x=>`R: ${x.room||'-'}${x.time!==st[i]?'\n'+plain(short(x.time)):''}${x.kind!=='Exam'?'\n('+x.kind+')':''}`).join('\n')+(nt?'\nNote: '+nt:''),k:c.some(x=>x.kind!=='Exam')?'r':c[0].s?'e':'d',hn:!!nt};
   return nt?{t:nt,k:'n',hn:true}:null})}));
  const ownRows=own.map((e,i)=>{const f=fmtDate(e.date);return[i+1,`${f.wd}, ${f.day} ${f.mon} ${f.yr}`,plain(e.time),e.course,e.program,e.secs.join(', '),e.rooms.join(', ')]});
  return{title:`Invigilation duty schedule - ${cur}`,sub:`Final Examination, Fall 2026  |  Total ${D.length} duties on ${T.filter(r=>r.n).length} days (${nd} Day, ${D.length-nd} Evening)`,head,rows,ownHead:['SL','Date & day','Time','Course','Program','Sec','Room'],ownRows,
