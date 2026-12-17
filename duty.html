@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Spectral:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d0e18);--ink:light-dark(#14110f,#ecebf2);--mute:light-dark(#5d5f6b,#a3a5b6);--line:light-dark(#e3e4ea,#262839);--soft:light-dark(#f4f5f9,#151727);--day:light-dark(#1d2bd8,#8f98ff);--daybg:light-dark(#eceefe,#1b1e4a);--evebg:#262140;--evefg:#f3f1fb;--hero:light-dark(#1d2bd8,#141a6e);--res:light-dark(#fff4d6,#3a3118);--resfg:light-dark(#5c4500,#ffe19a)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d0e18);--ink:light-dark(#14110f,#ecebf2);--mute:light-dark(#5d5f6b,#a3a5b6);--line:light-dark(#e3e4ea,#262839);--soft:light-dark(#f4f5f9,#151727);--day:light-dark(#1d2bd8,#8f98ff);--daybg:light-dark(#eceefe,#1b1e4a);--evebg:#262140;--evefg:#f3f1fb;--hero:light-dark(#1d2bd8,#141a6e);--res:light-dark(#fff4d6,#3a3118);--resfg:light-dark(#5c4500,#ffe19a);--notebg:light-dark(#d4f1d8,#1e4a2a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:72px}
@@ -20,13 +20,16 @@ button{cursor:pointer;min-height:44px;border-radius:10px;border:1px solid var(--
 button:focus-visible,input:focus-visible,label:focus-within,a:focus-visible{outline:3px solid #ffb703;outline-offset:2px}
 .scroll{overflow-x:auto}
 @media print{
- :root{color-scheme:light;--bg:#fff;--ink:#14110f;--mute:#555;--line:#ccc;--soft:#fff;--day:#192896;--daybg:#ebf1ff;--evebg:#f2ecfa;--evefg:#462878;--hero:#fff;--res:#fff8de;--resfg:#644b00}
+ :root{color-scheme:light;--bg:#fff;--ink:#14110f;--mute:#555;--line:#ccc;--soft:#fff;--day:#192896;--daybg:#ebf1ff;--evebg:#f2ecfa;--evefg:#462878;--hero:#fff;--res:#fff8de;--resfg:#644b00;--notebg:#d4f1d8}
  header{color:#14110f!important;border-bottom:1px solid #ccc}
  header .lede,header .hint,.src,.find,.dl,#dlmsg{display:none!important}
  .grid td.c1{color:var(--evefg)}
- .grid td.emp{background:#fff!important;border:1px solid #bbb}
+ .grid td.emp:not(.hn){background:#fff!important;border:1px solid #bbb}
  .note:empty::before{content:''}
- .nhelp{display:none}
+ .nhelp,.inc{display:none!important}
+ body:not(.incdet) #det{display:none}
+ #det .sec{break-before:page;page-break-before:always;margin-top:0;font-size:12px}
+ #det .list{font-size:12px}#det .list th,#det .list td{padding:4px 6px}#det .list .rm{font-size:13px}
  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -88,6 +91,8 @@ h1{font-size:clamp(36px,5.2vw,54px);font-weight:700}
 .dl{display:flex;gap:8px;flex-wrap:wrap}
 .dl button{border:2px solid var(--ink)}
 .dl .p{background:var(--ink);color:var(--bg)}
+.inc{display:flex;gap:8px;align-items:center;justify-content:flex-end;font-size:14px;margin-top:8px;cursor:pointer}
+.inc input{width:18px;height:18px;accent-color:var(--ink)}
 #dlmsg{font-size:14px;color:var(--mute);margin-top:6px;text-align:end;min-height:1.3em}
 .sum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:26px}
 .sum div{border-top:3px solid var(--ink);padding-top:8px}
@@ -111,6 +116,10 @@ h1{font-size:clamp(36px,5.2vw,54px);font-weight:700}
 .cell small{display:block;font-size:13px;opacity:.85}
 .cell i{font-style:normal;font-size:12px;font-weight:700;border:1.5px solid currentColor;border-radius:999px;padding:0 7px;display:inline-block;margin-top:3px}
 .grid td.emp{text-align:left;cursor:text}
+.grid td.emp.hn{background:var(--notebg);border-color:transparent}
+.grid td.c0.hn{background:color-mix(in srgb,var(--daybg) 50%,var(--notebg))}
+.grid td.c1.hn{background:color-mix(in srgb,var(--evebg) 55%,var(--notebg))}
+.grid td.cr.hn{background:color-mix(in srgb,var(--res) 50%,var(--notebg))}
 .note{min-height:1.5em;font-size:14px;line-height:1.35;white-space:pre-wrap;word-break:break-word;border-radius:6px;padding:2px 4px;outline:none;cursor:text;color:var(--ink)}
 .note:empty::before{content:attr(data-ph);color:var(--mute);opacity:.55}
 .note:focus{background:var(--bg);box-shadow:0 0 0 2px #ffb703}
@@ -129,12 +138,13 @@ h1{font-size:clamp(36px,5.2vw,54px);font-weight:700}
    <h2 id="who"></h2>
    <div>
     <div class="dl"><button type="button" class="p" id="bpdf">Download PDF</button><button type="button" id="bdoc">Download Word</button></div>
+    <label class="inc"><input type="checkbox" id="incdet"> Print duty details too (on a separate page)</label>
     <div id="dlmsg"></div>
    </div>
   </div>
   <div class="sum" id="sum"></div>
   <div class="scroll"><table class="grid" id="grid"></table></div>
-  <div class="legend"><span><i style="background:var(--daybg);border:1px solid var(--day)"></i>Day program</span><span><i style="background:var(--evebg)"></i>Evening program</span><span><i style="background:var(--res);border:1px solid var(--resfg)"></i>Reserved / IT support</span></div>
+  <div class="legend"><span><i style="background:var(--daybg);border:1px solid var(--day)"></i>Day program</span><span><i style="background:var(--evebg)"></i>Evening program</span><span><i style="background:var(--res);border:1px solid var(--resfg)"></i>Reserved / IT support</span><span><i style="background:var(--notebg)"></i>Has a note (blends with the slot colour)</span></div>
   <p class="nhelp">Click any slot to type a note, e.g. a duty swap. Notes are saved only in this browser and are printed in the PDF / Word file. <button type="button" id="clrnotes">Clear my notes</button></p>
   <div id="own"></div>
   <div id="det"></div>
@@ -315,15 +325,17 @@ function show(code){
  $('#sum').innerHTML=[[D.length,'Total duties',''],[days,'Days with duty',''],[nd+' + '+(D.length-nd),'Day + Evening','sd'],[busy&&busy.n?busy.n:0,busy&&busy.n?`Most in a day (${busy.f.wds} ${busy.f.day} ${busy.f.mon})`:'Most in a day','']].map(x=>`<div class="${x[2]}"><b>${esc(x[0])}</b><span>${esc(x[1])}</span></div>`).join('');
  const st=slotTimes();
  $('#grid').innerHTML=`<thead><tr><th>Date</th><th style="text-align:center">Duties</th>${SLOTS.map((s,i)=>`<th><b>${s}</b>${esc(short(st[i]))}</th>`).join('')}</tr></thead><tbody>${T.map(r=>`<tr class="${r.n?'':'off'}"><td class="dt"><b>${r.f.day} ${r.f.mon}</b><span>${r.f.wd}</span></td><td class="n ${r.n?'':'z'}">${r.n||'0'}</td>${r.cells.map((c,i)=>{
-  const nk=r.date+'|'+i,nt=esc(getNote(nk));
-  if(!c.length)return`<td class="emp"><div class="note" contenteditable="true" spellcheck="false" data-k="${nk}" data-ph="Add note">${nt}</div></td>`;const e=c[0];const cls=c.some(x=>x.kind!=='Exam')?'cr':'c'+e.s;
-  return`<td class="${cls}">${c.map(x=>`<div class="cell"><b>${esc(x.room||'—')}</b><small>${esc(short(x.time))}</small>${x.kind!=='Exam'?`<i>${esc(x.kind)}</i>`:''}</div>`).join('')}<div class="note sm" contenteditable="true" spellcheck="false" data-k="${nk}" data-ph="+ note">${nt}</div></td>`}).join('')}</tr>`).join('')}</tbody>`;
+  const nk=r.date+'|'+i,nt=esc(getNote(nk)),hn=nt?' hn':'';
+  if(!c.length)return`<td class="emp${hn}"><div class="note" contenteditable="true" spellcheck="false" data-k="${nk}" data-ph="Add note">${nt}</div></td>`;const e=c[0];const cls=c.some(x=>x.kind!=='Exam')?'cr':'c'+e.s;
+  return`<td class="${cls}${hn}">${c.map(x=>`<div class="cell"><b>${esc(x.room||'—')}</b>${x.time!==st[i]?`<small>${esc(short(x.time))}</small>`:''}${x.kind!=='Exam'?`<i>${esc(x.kind)}</i>`:''}</div>`).join('')}<div class="note sm" contenteditable="true" spellcheck="false" data-k="${nk}" data-ph="+ note">${nt}</div></td>`}).join('')}</tr>`).join('')}</tbody>`;
  $('#own').innerHTML=`<section class="sec"><h3>Your own course exams</h3><p class="m">Exams of the courses where ${esc(code)} is the course teacher.</p>${own.length?`<div class="scroll"><table class="list stack"><thead><tr><th>SL</th><th>Date</th><th>Time</th><th>Course</th><th>Program</th><th>Sec</th><th>Room</th></tr></thead><tbody>${own.map((e,i)=>{const f=fmtDate(e.date);return`<tr><td class="sl">${i+1}</td><td>${f.wds} ${f.day} ${f.mon}</td><td>${esc(e.time)}</td><td><b>${esc(e.course)}</b></td><td>${esc(e.program)}</td><td>${esc(e.secs.join(', '))}</td><td class="rm">${esc(e.rooms.join(', '))}</td></tr>`}).join('')}</tbody></table></div>`:`<p>None found in the loaded schedules.</p>`}</section>`;
  $('#det').innerHTML=D.length?`<section class="sec"><h3>Duty details</h3><p class="m">Course, program and co-invigilators for each duty, in date order.</p><div class="scroll"><table class="list stack"><thead><tr><th>SL</th><th>Date</th><th>Time</th><th>Room</th><th>Course / duty</th><th>Program</th><th>With</th></tr></thead><tbody>${D.map((e,i)=>{const f=fmtDate(e.date);return`<tr><td class="sl">${i+1}</td><td>${f.wds} ${f.day} ${f.mon}</td><td>${esc(e.time)} <span class="tag ${e.s?'e':'d'}">${SH[e.s]}</span></td><td class="rm">${esc(e.room||'—')}<div class="m" style="font-weight:400">${esc(bld(e.room))}</div></td><td>${e.kind!=='Exam'?`<b>${esc(e.kind)} duty</b>`:esc([e.course].concat(e.extra||[]).join(' · '))}</td><td>${esc([e.program,e.sec&&('Sec '+e.sec)].filter(Boolean).join(', '))}</td><td>${esc(e.inv.filter(x=>x!==cur).join(', '))}</td></tr>`}).join('')}</tbody></table></div></section>`:'';
 }
 $('#f').addEventListener('submit',ev=>{ev.preventDefault();show($('#code').value)});
-$('#grid').addEventListener('input',ev=>{const n=ev.target.closest('.note');if(!n)return;const t=n.innerText;if(!t.trim())n.innerHTML='';setNote(n.dataset.k,t)});
+$('#grid').addEventListener('input',ev=>{const n=ev.target.closest('.note');if(!n)return;const t=n.innerText;if(!t.trim())n.innerHTML='';n.closest('td').classList.toggle('hn',!!t.trim());setNote(n.dataset.k,t)});
 $('#grid').addEventListener('paste',ev=>{const n=ev.target.closest('.note');if(!n)return;ev.preventDefault();document.execCommand('insertText',false,(ev.clipboardData||window.clipboardData).getData('text/plain'))});
+const incdet=$('#incdet');incdet.checked=ls.get('invig-incdet')==='1';document.body.classList.toggle('incdet',incdet.checked);
+incdet.addEventListener('change',()=>{ls.set('invig-incdet',incdet.checked?'1':'0');document.body.classList.toggle('incdet',incdet.checked)});
 $('#clrnotes').addEventListener('click',()=>{if(!cur||!notes[cur])return;delete notes[cur];ls.set('invig-notes',JSON.stringify(notes));show(cur)});
 
 /* ---------- uploads ---------- */
@@ -364,10 +376,12 @@ function model(){
  const nd=D.filter(e=>e.s===0).length;
  const head=['SL','Date & day','No. of duties',...SLOTS.map((s,i)=>`${s}\n${plain(short(st[i]))}`)];
  const rows=T.map((r,i)=>({sl:i+1,date:`${r.f.wd}\n${r.f.day} ${r.f.mon} ${r.f.yr}`,n:r.n,cells:r.cells.map((c,i)=>{const nt=plain(getNote(r.date+'|'+i));
-  if(c.length)return{t:c.map(x=>`Room ${x.room||'-'}\n${plain(short(x.time))}${x.kind!=='Exam'?'\n('+x.kind+')':''}`).join('\n')+(nt?'\nNote: '+nt:''),k:c.some(x=>x.kind!=='Exam')?'r':c[0].s?'e':'d'};
-  return nt?{t:nt,k:'n'}:null})}));
+  if(c.length)return{t:c.map(x=>`Room ${x.room||'-'}${x.time!==st[i]?'\n'+plain(short(x.time)):''}${x.kind!=='Exam'?'\n('+x.kind+')':''}`).join('\n')+(nt?'\nNote: '+nt:''),k:c.some(x=>x.kind!=='Exam')?'r':c[0].s?'e':'d',hn:!!nt};
+  return nt?{t:nt,k:'n',hn:true}:null})}));
  const ownRows=own.map((e,i)=>{const f=fmtDate(e.date);return[i+1,`${f.wd}, ${f.day} ${f.mon} ${f.yr}`,plain(e.time),e.course,e.program,e.secs.join(', '),e.rooms.join(', ')]});
- return{title:`Invigilation duty schedule - ${cur}`,sub:`Final Examination, Fall 2026  |  Total ${D.length} duties on ${T.filter(r=>r.n).length} days (${nd} Day, ${D.length-nd} Evening)`,head,rows,ownHead:['SL','Date & day','Time','Course','Program','Sec','Room'],ownRows};
+ return{title:`Invigilation duty schedule - ${cur}`,sub:`Final Examination, Fall 2026  |  Total ${D.length} duties on ${T.filter(r=>r.n).length} days (${nd} Day, ${D.length-nd} Evening)`,head,rows,ownHead:['SL','Date & day','Time','Course','Program','Sec','Room'],ownRows,
+  detHead:['SL','Date','Time','Program','Room','Course / duty','Section','With'],
+  detRows:D.map((e,i)=>{const f=fmtDate(e.date);return[i+1,`${f.wds} ${f.day} ${f.mon}`,plain(e.time),SH[e.s],e.room||'-',e.kind!=='Exam'?e.kind+' duty':[e.course].concat(e.extra||[]).join(', '),[e.program,e.sec&&('Sec '+e.sec)].filter(Boolean).join(', '),e.inv.filter(x=>x!==cur).join(', ')]})};
 }
 // standalone download: saves the file straight from the browser
 function save(name,d){
@@ -382,7 +396,10 @@ function save(name,d){
  }catch(e){m.textContent='Could not save the file: '+(e.message||e)}
 }
 // light, printer-friendly fills with dark text
-const COL={d:[235,241,255],e:[242,236,250],r:[255,248,222],n:[255,255,255]},FG={d:[25,40,150],e:[70,40,120],r:[100,75,0],n:[20,17,15]};
+const NOTE=[212,241,216];
+const COL={d:[235,241,255],e:[242,236,250],r:[255,248,222],n:NOTE},FG={d:[25,40,150],e:[70,40,120],r:[100,75,0],n:[20,17,15]};
+// a noted cell = its own colour blended with the note colour
+const fillOf=c=>c.k==='n'||!c.hn?COL[c.k]:COL[c.k].map((v,i)=>Math.round((v+NOTE[i])/2));
 $('#bpdf').addEventListener('click',async()=>{
  if(!cur)return;const m=$('#dlmsg');m.textContent='Preparing PDF …';
  try{
@@ -397,14 +414,26 @@ $('#bpdf').addEventListener('click',async()=>{
    columnStyles:{0:{cellWidth:28,halign:'center'},1:{cellWidth:92,fontStyle:'bold'},2:{cellWidth:50,halign:'center',fontStyle:'bold',fontSize:14}},
    margin:{left:32,right:32},
    didParseCell:h=>{if(h.section!=='body')return;const r=M.rows[h.row.index];if(!r.n){h.cell.styles.textColor=[150,150,160]}
-    if(h.column.index>2){const c=r.cells[h.column.index-3];h.cell.styles.halign='center';h.cell.styles.fillColor=[255,255,255];if(c){h.cell.styles.fillColor=COL[c.k];h.cell.styles.textColor=FG[c.k];h.cell.styles.fontStyle=c.k==='n'?'normal':'bold';if(c.k==='n')h.cell.styles.halign='left'}}}});
+    if(h.column.index>2){const c=r.cells[h.column.index-3];h.cell.styles.halign='center';h.cell.styles.fillColor=[255,255,255];if(c){h.cell.styles.fillColor=fillOf(c);h.cell.styles.textColor=FG[c.k];h.cell.styles.fontStyle=c.k==='n'?'normal':'bold';if(c.k==='n')h.cell.styles.halign='left'}}}});
   let y=doc.lastAutoTable.finalY+14;doc.setFontSize(8.5);doc.setTextColor(90);
-  [['d','Day program'],['e','Evening program'],['r','Reserved / IT support']].forEach(([k,t],i)=>{const x=32+i*130;doc.setFillColor(...COL[k]);doc.rect(x,y-7,10,10,'F');doc.text(t,x+15,y+1)});
+  [['d','Day program'],['e','Evening program'],['r','Reserved / IT support'],['n','Has a note']].forEach(([k,t],i)=>{const x=32+i*125;doc.setFillColor(...COL[k]);doc.rect(x,y-7,10,10,'F');doc.text(t,x+15,y+1)});
   y+=30;
   if(y>720){doc.addPage();y=50}
   doc.setTextColor(20);doc.setFont('helvetica','bold');doc.setFontSize(14);doc.text('Your own course exams',32,y);
   if(M.ownRows.length)doc.autoTable({startY:y+8,head:[M.ownHead],body:M.ownRows,theme:'grid',styles:{fontSize:9,cellPadding:5,lineColor:[210,212,224],lineWidth:0.6,textColor:[20,17,15]},headStyles:{fillColor:false,textColor:[20,17,15],fontStyle:'bold'},columnStyles:{0:{cellWidth:28,halign:'center'},6:{fontStyle:'bold'}},margin:{left:32,right:32}});
   else{doc.setFont('helvetica','normal');doc.setFontSize(10);doc.text('None found in the loaded schedules.',32,y+18)}
+  if(incdet.checked&&M.detRows.length){
+   // own page, shrinking the type until it fits on exactly one page
+   const sizes=[9.5,8.5,7.5,6.5,5.5];
+   for(let si=0;si<sizes.length;si++){const fs=sizes[si],before=doc.getNumberOfPages();
+    doc.addPage();const pg=doc.getNumberOfPages();
+    doc.setTextColor(20,17,15);doc.setFont('helvetica','bold');doc.setFontSize(16);doc.text(`Duty details - ${cur}`,32,44);
+    doc.setFont('helvetica','normal');doc.setFontSize(9.5);doc.setTextColor(90);doc.text(`${M.detRows.length} duties, in date order`,32,60);
+    doc.autoTable({startY:72,head:[M.detHead],body:M.detRows,theme:'grid',styles:{fontSize:fs,cellPadding:Math.max(2,fs*0.45),lineColor:[210,212,224],lineWidth:0.6,textColor:[20,17,15],valign:'middle'},
+     headStyles:{fillColor:false,textColor:[20,17,15],fontStyle:'bold'},columnStyles:{0:{cellWidth:24,halign:'center'},4:{fontStyle:'bold'}},margin:{left:32,right:32,bottom:30}});
+    if(doc.getNumberOfPages()===pg||si===sizes.length-1)break;
+    while(doc.getNumberOfPages()>before)doc.deletePage(doc.getNumberOfPages());}
+  }
   save(`Invigilation ${cur}.pdf`,doc.output('blob'));
  }catch(e){m.textContent='Could not make the PDF: '+e.message}
 });
@@ -421,10 +450,15 @@ $('#bdoc').addEventListener('click',async()=>{
   const hdr=(H,fill,W)=>`<w:tr><w:trPr><w:tblHeader/></w:trPr>${H.map((h,i)=>tc(h,{b:1,fg:'14110F',c:1,w:W&&W[i]})).join('')}</w:tr>`;
   const widths=[520,1900,1000,1700,1700,1700,1780];
   let rows=hdr(M.head,'14110F',widths);
-  M.rows.forEach(r=>{const g=r.n?'':'9696A0';rows+=`<w:tr><w:trPr><w:cantSplit/><w:trHeight w:val="640" w:hRule="atLeast"/></w:trPr>${tc(r.sl,{c:1,fg:g,w:widths[0]})}${tc(r.date,{b:1,fg:g,w:widths[1]})}${tc(r.n||'-',{b:1,c:1,sz:26,fg:g,w:widths[2]})}${r.cells.map((c,i)=>c?(c.k==='n'?tc(c.t,{fg:'14110F',w:widths[3+i]}):tc(c.t,{b:1,c:1,fill:hex(COL[c.k]),fg:hex(FG[c.k]),w:widths[3+i]})):tc('',{w:widths[3+i]})).join('')}</w:tr>`});
-  let body=p(M.title,{b:1,sz:36,c:'14110F'})+p(M.sub,{c:'595959',af:200})+tbl(rows,widths)+p('Light blue = Day program   ·   Light purple = Evening program   ·   Light yellow = Reserved / IT support',{sz:16,c:'595959',bf:80,af:240});
+  M.rows.forEach(r=>{const g=r.n?'':'9696A0';rows+=`<w:tr><w:trPr><w:cantSplit/><w:trHeight w:val="640" w:hRule="atLeast"/></w:trPr>${tc(r.sl,{c:1,fg:g,w:widths[0]})}${tc(r.date,{b:1,fg:g,w:widths[1]})}${tc(r.n||'-',{b:1,c:1,sz:26,fg:g,w:widths[2]})}${r.cells.map((c,i)=>c?(c.k==='n'?tc(c.t,{fg:'14110F',fill:hex(NOTE),w:widths[3+i]}):tc(c.t,{b:1,c:1,fill:hex(fillOf(c)),fg:hex(FG[c.k]),w:widths[3+i]})):tc('',{w:widths[3+i]})).join('')}</w:tr>`});
+  let body=p(M.title,{b:1,sz:36,c:'14110F'})+p(M.sub,{c:'595959',af:200})+tbl(rows,widths)+p('Light blue = Day program   ·   Light purple = Evening program   ·   Light yellow = Reserved / IT support   ·   Green tint = has a note',{sz:16,c:'595959',bf:80,af:240});
   body+=p('Your own course exams',{b:1,sz:28,bf:200});
   body+=M.ownRows.length?tbl(hdr(M.ownHead,'1D2BD8')+M.ownRows.map(r=>`<w:tr><w:trPr><w:cantSplit/></w:trPr>${r.map((v,i)=>tc(v,{c:i===0,b:i===6||i===3})).join('')}</w:tr>`).join('')):p('None found in the loaded schedules.');
+  if(incdet.checked&&M.detRows.length){
+   const small=M.detRows.length>30?14:16;
+   body+=`<w:p><w:r><w:br w:type="page"/></w:r></w:p>`+p(`Duty details - ${cur}`,{b:1,sz:30})+p(`${M.detRows.length} duties, in date order`,{c:'595959',af:160})+
+    tbl(hdr(M.detHead)+M.detRows.map(r=>`<w:tr><w:trPr><w:cantSplit/></w:trPr>${r.map((v,i)=>tc(v,{c:i===0,b:i===4,sz:small})).join('')}</w:tr>`).join(''));
+  }
   const docxml=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${body}<w:p/><w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="900" w:right="800" w:bottom="900" w:left="800" w:header="500" w:footer="500" w:gutter="0"/></w:sectPr></w:body></w:document>`;
   const z=new JSZip();
   z.file('[Content_Types].xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>');
