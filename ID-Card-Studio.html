@@ -2441,7 +2441,7 @@ function back(land,deco,ink){const s=ink||'';
  return deco.join('\n')+'\n'+(land?[
   T('Contact',5,5.5,47,23,6.6,s,CONTACT),Q(57,6,23.6,ink?'background:#fff;padding:1mm;':''),
   L(5,31,9,9),T('Organisation',16,32.6,64,6,10,B+(ink||'color:var(--c1);'),'{{org}}'),
-  T('Return note',5,40.8,75.6,8.8,6.6,s,RET)]:[
+  T('Return note',5,40.6,75.6,8.6,6,s,RET)]:[
   T('Contact',3,5,48,22.5,6.4,C+s,CONTACT),Q(15,29,24,ink?'background:#fff;padding:1mm;':''),
   L(6,55.5,9,9),T('Organisation',16.5,57,34,7,9,B+(ink||'color:var(--c1);'),'{{org}}'),
   T('Return note',4,67,46,11,7.4,C+s,RET)]).join('\n')}
@@ -2567,7 +2567,7 @@ const fresh=()=>({v:1,orient:'portrait',short:54,long:85.6,tpl:'classic',
  org:[['org','Organisation name','Your Organisation'],['unit','Second line (agent, branch…)','Branch: Main Office'],['address','Address','12 Sample Road, Your City'],['outlet','Outlet / office line','Head Office (001)'],['contact_head','Contact heading','Contact:'],['phone_office','Office phone','Cell: 00000-000000'],['email','Email','info@example.com'],['return_head','Return heading','If found please return to'],['return_text','Return text','the office address above\nor any of our branches'],['holder_label','Holder signature label','Holder’s Signature'],['issuer_label','Issuer signature label','Authorised Signature']].map(a=>({key:a[0],label:a[1],value:a[2]})),
  fields:[['name','Name',1],['idno','ID No.',1],['blood','Blood Group',1],['issue','Date of Issue',1],['designation','Designation',0],['phone','Phone',0],['expiry','Valid Until',0]].map(a=>({key:a[0],label:a[1],show:!!a[2]})),
  records:[{...blankRec(),values:{name:'SAMPLE NAME',idno:'1000001',blood:'N/A',issue:'01 January 2027',designation:'Officer',phone:'00000-000000',expiry:'31 December 2027'}}],
- cur:0,logo:null,sign:null,imgs:{},qr:{text:QRP['Person details'],ecc:'M',fg:'#000000',bg:'#ffffff',logo:false},bar:'{{idno}}',mine:[],
+ cur:0,logo:null,logoBack:null,sign:null,imgs:{},qr:{text:QRP['Person details'],ecc:'M',fg:'#000000',bg:'#ffffff',logo:false},bar:'{{idno}}',mine:[],
  print:{layout:'sheet',paper:'A4',land:false,which:'cur',sides:'both',flip:'long',copies:1,gap:6,bleed:0,marks:true,outline:false,dpi:600}});
 let S=fresh(), POOL={}, sel=null, tab='design', zoom=1, safe=false, codeSide='front';
 const D=()=>S.designs[S.orient], WH=(o=S.orient)=>o==='portrait'?[S.short,S.long]:[S.long,S.short], rec=()=>S.records[S.cur]||S.records[0];
@@ -2599,9 +2599,9 @@ const NOLOGO='<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="18.5" fill="#f
 const val=(k,r)=>{if(S.fields.some(f=>f.key===k))return r.values[k]??'';const o=S.org.find(f=>f.key===k);return o?o.value:null};
 const plain=(t,r)=>String(t).replace(/\{\{\s*([^{}]+?)\s*\}\}/g,(m,k)=>{if(k.startsWith('label:')){const f=[...S.fields,...S.org].find(f=>f.key===k.slice(6));return f?f.label:''}const v=val(k,r);return v??''});
 const img=id=>id&&POOL[id]?`<img alt="" src="${POOL[id]}">`:'';
-function fill(src,r){return src.replace(/\{\{\s*([^{}]+?)\s*\}\}/g,(m,k)=>{
+function fill(src,r,side){return src.replace(/\{\{\s*([^{}]+?)\s*\}\}/g,(m,k)=>{
  if(k==='photo')return r.photo&&POOL[r.photo]?`<img alt="" src="${POOL[r.photo]}" style="object-position:${r.px}% ${r.py}%;transform:scale(${r.pz});transform-origin:${r.px}% ${r.py}%">`:NOPHOTO;
- if(k==='logo')return img(S.logo)||NOLOGO;
+ if(k==='logo'||k==='logo_front'||k==='logo_back')return img(k==='logo_back'||(k==='logo'&&side==='back')?S.logoBack||S.logo:S.logo)||NOLOGO;
  if(k==='sign_holder')return img(r.sign);if(k==='sign_issuer')return img(S.sign);
  if(k==='qr')return qrSVG(plain(S.qr.text,r));if(k.startsWith('qr:'))return qrSVG(val(k.slice(3),r)??k.slice(3));
  if(k==='barcode')return barSVG(plain(S.bar,r));
@@ -2612,7 +2612,7 @@ function fill(src,r){return src.replace(/\{\{\s*([^{}]+?)\s*\}\}/g,(m,k)=>{
 const parse=s=>{const t=document.createElement('template');t.innerHTML=s;t.content.querySelectorAll('script,iframe,object,embed,link,meta,base').forEach(e=>e.remove());t.content.querySelectorAll('*').forEach(e=>{for(const a of [...e.attributes])if(/^on/i.test(a.name)||/^\s*javascript:/i.test(a.value))e.removeAttribute(a.name)});return t};
 const fontStack=()=>`"${S.font.replace(/["\\;{}]/g,'')}",Arial,"Noto Sans Bengali","Nirmala UI",Vrinda,sans-serif`;
 function cardNode(side,r,des,o){const t=parse(des[side]);[...t.content.children].forEach((e,i)=>e.setAttribute('data-i',i));
- const [w,g]=WH(o),c=h('div',{class:`card ${side} ${o||S.orient}`});c.innerHTML=fill(t.innerHTML,r);
+ const [w,g]=WH(o),c=h('div',{class:`card ${side} ${o||S.orient}`});c.innerHTML=fill(t.innerHTML,r,side);
  for(const k in S.theme)c.style.setProperty('--'+k,S.theme[k]);c.style.width=w+'mm';c.style.height=g+'mm';c.style.fontFamily=fontStack();
  return h('div',{class:'cw'},c)}
 function fit(root){root.querySelectorAll('[data-fit]').forEach(e=>{let s=parseFloat(getComputedStyle(e).fontSize),m=s*.45,n=0;while((e.scrollWidth>e.clientWidth+1||e.scrollHeight>e.clientHeight+1.5)&&s>m&&n++<40){s*=.965;e.style.fontSize=s+'px'}})}
@@ -2705,7 +2705,7 @@ function scaleSrc(src,fx,fy){const t=parse(src),fk=Math.min(fx,fy);for(const e o
 function setSize(s,l){if(!(s>=20&&l>=20&&s<=300&&l<=420))return toast('Use sizes between 20 and 300 mm.');if(s>l)[s,l]=[l,s];const a=s/S.short,b=l/S.long;for(const k of ['front','back']){S.designs.portrait[k]=scaleSrc(S.designs.portrait[k],a,b);S.designs.landscape[k]=scaleSrc(S.designs.landscape[k],b,a)}S.short=s;S.long=l;all();commit(1)}
 const sized=(t,o)=>{const d=t.designs?clone(t.designs[o]):buildTpl(t,o),bs=t.short||54,bl=t.long||85.6,a=S.short/bs,b=S.long/bl;if(a===1&&b===1)return d;const [x,y]=o==='portrait'?[a,b]:[b,a];return {front:scaleSrc(d.front,x,y),back:scaleSrc(d.back,x,y)}};
 function useTpl(t,id){S.tpl=id;for(const o of ['portrait','landscape'])S.designs[o]=sized(t,o);if(t.css!=null)S.css=t.css;sel=null;all();commit(1);toast('Design applied. Undo brings the previous one back.')}
-const key=l=>{const b=l.toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'')||'field';let k=b,i=2;while([...S.fields,...S.org].some(f=>f.key===k)||['photo','logo','qr','barcode','fields'].includes(k))k=b+'_'+i++;return k};
+const key=l=>{const b=l.toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'')||'field';let k=b,i=2;while([...S.fields,...S.org].some(f=>f.key===k)||['photo','logo','logo_front','logo_back','qr','barcode','fields'].includes(k))k=b+'_'+i++;return k};
 const mvA=(a,i,d)=>{if(a[i+d]){[a[i],a[i+d]]=[a[i+d],a[i]];draw();panel();commit(1)}};
 const PANELS={
 design(p){
@@ -2721,7 +2721,7 @@ design(p){
 data(p){const r=rec();
  p.append(h('div',{class:'u-h'},'Pictures'),imgRow('Photo of this person',r.photo,v=>{r.photo=v;r.pz=1;r.px=r.py=50},1200,true));
  if(POOL[r.photo]){const sl=(t,k,a,b,s)=>lab(t,h('input',{type:'range',min:a,max:b,step:s,value:r[k],style:'width:100%',oninput:e=>{r[k]=+e.target.value;draw();commit()}}));p.append(h('div',{class:'u-g g3'},sl('Zoom','pz',1,3,.02),sl('Left / right','px',0,100,1),sl('Up / down','py',0,100,1)))}
- p.append(imgRow('Signature of this person',r.sign,v=>r.sign=v,900),imgRow('Organisation logo',S.logo,v=>S.logo=v,1200),imgRow('Issuer signature',S.sign,v=>S.sign=v,900));
+ p.append(imgRow('Signature of this person',r.sign,v=>r.sign=v,900),imgRow('Front logo',S.logo,v=>S.logo=v,1200),imgRow('Back logo (empty = same as front)',S.logoBack,v=>S.logoBack=v,1200),imgRow('Issuer signature',S.sign,v=>S.sign=v,900));
  p.append(h('div',{class:'u-h'},'Person details'),h('p',{class:'u-n'},'The first box is the label, the second is the value. Ticked rows appear in the details list on the card.'));
  S.fields.forEach((f,i)=>p.append(h('div',{class:'fld'},h('div',{class:'a'},h('input',{type:'checkbox',checked:f.show,title:'Show in details list','aria-label':'Show '+f.label,onchange:e=>{f.show=e.target.checked;draw();commit()}}),inp(f.label,v=>{f.label=v;draw();commit()},{'aria-label':'Label','title':`Placeholder: {{${f.key}}}`}),h('button',{class:'ic',title:'Move up',onclick:()=>mvA(S.fields,i,-1)},'↑'),h('button',{class:'ic',title:'Move down',onclick:()=>mvA(S.fields,i,1)},'↓'),h('button',{class:'ic',title:'Remove',onclick:()=>{S.fields.splice(i,1);draw();panel();commit(1)}},'✕')),inp(r.values[f.key],v=>{r.values[f.key]=v;draw();commit()},{'aria-label':f.label}))));
  p.append(h('div',{class:'u-r',style:'margin-top:10px'},btn('Add a detail',()=>ask('Add a detail','Label, e.g. NID No.','',v=>{S.fields.push({key:key(v),label:v,show:true});draw();panel();commit(1)}),'sm')));
@@ -2730,7 +2730,7 @@ qr(p){const q=S.qr,info=h('p',{class:'u-n'}),up=()=>{draw();commit();const t=pla
  const ta=area(q.text,v=>{q.text=v;up()},{rows:8});
  p.append(h('div',{class:'u-h'},'QR content'),h('div',{class:'u-r'},Object.keys(QRP).map(k=>btn(k,()=>{q.text=ta.value=QRP[k];up()},'sm'))),lab('Text, link or data inside the QR',ta),ins(ta,v=>{q.text=v;up()}),info,
   h('div',{class:'u-h'},'QR look'),h('div',{class:'u-g'},lab('Dots',h('input',{type:'color',class:'u-i',value:q.fg,oninput:e=>{q.fg=e.target.value;up()}})),lab('Background',h('input',{type:'color',class:'u-i',value:q.bg,oninput:e=>{q.bg=e.target.value;up()}}))),
-  lab('Damage protection',selc([['L','Low (fewest dots)'],['M','Medium'],['Q','High'],['H','Highest']],q.ecc,v=>{q.ecc=v;up()})),chk('Put the logo in the middle',q.logo,v=>{q.logo=v;up()}),
+  lab('Damage protection',selc([['L','Low (fewest dots)'],['M','Medium'],['Q','High'],['H','Highest']],q.ecc,v=>{q.ecc=v;up()})),chk('Put the front logo in the middle',q.logo,v=>{q.logo=v;up()}),
   h('div',{class:'u-h'},'Barcode (Code 128)'),lab('Barcode content',inp(S.bar,v=>{S.bar=v;draw();commit()})),h('p',{class:'u-n'},'The Student wave design shows a barcode. For other designs, add one from the right panel.'));up()},
 cards(p){p.append(h('div',{class:'u-h'},`People (${S.records.length})`),h('div',{class:'u-r'},btn('Add',()=>{S.records.push(blankRec());S.cur=S.records.length-1;all();commit(1);go('data')},'sm'),btn('Copy current',()=>{S.records.splice(S.cur+1,0,clone(rec()));S.cur++;all();commit(1)},'sm'),btn('Delete current',()=>{S.records.splice(S.cur,1);if(!S.records.length)S.records.push(blankRec());S.cur=Math.min(S.cur,S.records.length-1);all();commit(1)},'sm bad')));
  S.records.forEach((r,i)=>p.append(h('div',{class:'rec'+(i===S.cur?' on':''),tabindex:0,role:'button',onclick:()=>{S.cur=i;all();commit()},onkeydown:e=>e.key==='Enter'&&e.currentTarget.click()},POOL[r.photo]?h('img',{class:'pic',alt:'',src:POOL[r.photo]}):h('span',{class:'pic'}),h('div',{},h('b',{},r.values.name||'No name'),r.values.idno||'No ID'))));
@@ -2742,7 +2742,7 @@ code(p){const ta=h('textarea',{id:'code',class:'u-i',spellcheck:'false','aria-la
  if(codeSide!=='css')p.append(ins(ta,()=>ap(),true));
  p.append(h('p',{class:'u-n',style:'margin-top:8px'},codeSide==='css'?'Use .card, .front, .back, .portrait and .landscape as selectors. Theme colours are var(--c1), var(--c2), var(--c3), var(--ink) and var(--bg).':'Use mm for position and pt for text so the print size stays exact. Each outer element can also be dragged on the card. Scripts are removed.'))}
 };
-function ins(ta,cb,full){const o=[...(full?[['photo','Photo'],['logo','Logo'],['qr','QR code'],['barcode','Barcode'],['fields','Details list'],['sign_holder','Holder signature picture'],['sign_issuer','Issuer signature picture']]:[]),...S.fields.map(f=>[f.key,f.label]),...S.org.map(f=>[f.key,f.label])];
+function ins(ta,cb,full){const o=[...(full?[['photo','Photo'],['logo','Logo of this side'],['logo_front','Front logo'],['logo_back','Back logo'],['qr','QR code'],['barcode','Barcode'],['fields','Details list'],['sign_holder','Holder signature picture'],['sign_issuer','Issuer signature picture']]:[]),...S.fields.map(f=>[f.key,f.label]),...S.org.map(f=>[f.key,f.label])];
  return h('select',{class:'u-i','aria-label':'Insert placeholder',onchange:e=>{if(!e.target.value)return;ta.setRangeText(`{{${e.target.value}}}`,ta.selectionStart,ta.selectionEnd,'end');e.target.value='';ta.focus();cb(ta.value)}},h('option',{value:''},'Insert card data…'),o.map(([k,l])=>h('option',{value:k},`${l}  {{${k}}}`)))}
 function panel(){const t=$('#tabs'),p=$('#panel');t.textContent='';for(const [k,l] of [['design','Design'],['data','Details'],['qr','QR code'],['cards','People'],['code','Code']])t.append(h('button',{class:k===tab?'on':'',onclick:()=>{p.scrollTop=0;go(k)}},l));const y=p.scrollTop;p.textContent='';PANELS[tab](p);p.scrollTop=y}
 function ask(title,l,v,cb){const d=$('#dlg'),i=inp(v,()=>{});d.textContent='';d.append(h('form',{method:'dialog',onsubmit:()=>{const x=i.value.trim();if(x)cb(x)}},h('h2',{},title),lab(l,i),h('div',{class:'u-r',style:'justify-content:flex-end;margin-top:14px'},btn('Cancel',()=>d.close()),h('button',{class:'u-b pri'},'Save'))));d.showModal();i.select()}
